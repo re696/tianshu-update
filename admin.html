@@ -24,6 +24,16 @@
     (function () {
       var fallback = 'https://cent-footage-strengthening-matching.trycloudflare.com/';
       var target = fallback;
+      function timedFetch(url, opt) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 4500);
+        opt = opt || {};
+        opt.signal = controller.signal;
+        return fetch(url, opt).then(
+          function (r) { clearTimeout(timer); return r; },
+          function (e) { clearTimeout(timer); throw e; }
+        );
+      }
       function open() {
         if (!/^https:\/\/[^\s]+$/i.test(target)) {
           document.getElementById('msg').textContent = '后台地址正在更新，请稍后再试。';
@@ -37,7 +47,7 @@
         location.replace(admin);
       }
       var stamp = Date.now();
-      fetch('https://api.github.com/repos/re696/tianshu-update/contents/shop-url.txt?ref=main&t=' + stamp,
+      timedFetch('https://api.github.com/repos/re696/tianshu-update/contents/shop-url.txt?ref=main&t=' + stamp,
         { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) {
@@ -47,7 +57,7 @@
           target = new TextDecoder().decode(bytes).trim() || fallback;
         })
         .catch(function () {
-          return fetch('./shop-url.txt?t=' + stamp, { cache: 'no-store' })
+          return timedFetch('./shop-url.txt?t=' + stamp, { cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
             .then(function (text) { target = text.trim() || fallback; });
         })
