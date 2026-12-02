@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f7">
+  <title>正在打开天书发码后台</title>
+  <style>
+    :root{color-scheme:light dark;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5f7;color:#101113}
+    main{width:min(88vw,420px);padding:28px;border:1px solid #dde0e6;border-radius:16px;background:#fff;text-align:center}
+    h1{font-size:20px;margin:0 0 10px}p{font-size:14px;line-height:1.7;color:#696c72;margin:0 0 18px}
+    a{display:inline-block;padding:12px 20px;border-radius:10px;background:#101113;color:#fff;text-decoration:none;font-weight:700}
+    @media(prefers-color-scheme:dark){body{background:#111315;color:#f4f5f7}main{background:#1c1f22;border-color:#34383d}p{color:#aeb3ba}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>正在打开天书发码后台</h1>
+    <p id="msg">正在获取最新后台地址…</p>
+    <a id="link" href="#" hidden>手动打开发码后台</a>
+  </main>
+  <script>
+    (function () {
+      var target = '';
+      function open() {
+        if (!/^https:\/\/[^\s]+$/i.test(target)) {
+          document.getElementById('msg').textContent = '后台地址正在更新，请稍后再试。';
+          return;
+        }
+        var base = target.replace(/\/+$/, '') + '/';
+        var admin = base + 'admin';
+        var link = document.getElementById('link');
+        link.href = admin;
+        link.hidden = false;
+        location.replace(admin);
+      }
+      fetch('./shop-url.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (text) { target = text.trim(); open(); })
+        .catch(function () { document.getElementById('msg').textContent = '暂时无法获取后台地址，请稍后再试。'; });
+    })();
+  </script>
+</body>
+</html>
